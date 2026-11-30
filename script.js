@@ -1,3 +1,6 @@
+const API_URL = (window.APP_CONFIG && window.APP_CONFIG.API_URL) ? window.APP_CONFIG.API_URL : './api.php';
+const API_KEY = (window.APP_CONFIG && window.APP_CONFIG.API_KEY) ? window.APP_CONFIG.API_KEY : '';
+
 // Dark Mode
 const themeToggleBtn = document.getElementById("theme-toggle-btn");
 
@@ -101,15 +104,12 @@ function scheduleTodoNotifications(todos) {
     });
 }
 
-// RESTFUL API CRUD Operations
-const API_URL = window.APP_CONFIG?.API_URL || './api.php';
-const API_KEY = window.APP_CONFIG?.API_KEY || '';
-let currentTodos = [];
-
 const apiHeaders = {
     'Content-Type': 'application/json',
     'X-API-KEY': API_KEY
 };
+
+let currentTodos = [];
 
 function getCurrentCategory() {
     const params = new URLSearchParams(window.location.search);
@@ -154,7 +154,8 @@ function renderTodos(todos) {
             <div>
                 <h4>${escapeHTML(todo.title)}</h4>
                 ${todo.description ? `<p>${escapeHTML(todo.description)}</p>` : ''}
-                <p>Status: <b>${escapeHTML(todo.status)}</b>${todo.notify_time ? ` | ⏰ ${escapeHTML(todo.notify_time)}` : ''}</p>
+                ${todo.notify_time ? `<p>🚨Deadline: ${escapeHTML(todo.notify_time)}</p>` : ''}
+                <p>Status: <b>${escapeHTML(todo.status)}</b></p>
             </div>
             <div class="todo-actions">
                 <a href="javascript:void(0)" class="btn-edit" onclick="openEditor(${todo.id})">Edit</a>
