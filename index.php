@@ -34,6 +34,13 @@
         <p>&copy; 2026 Todo App - Nasywa Zhafirah</p>
     </footer>
 
+    <?php require_once 'env_loader.php'; ?>
+    <script>
+        window.APP_CONFIG = {
+            API_URL: './api.php',
+            API_KEY: <?= json_encode($_ENV['API_KEY'] ?? '') ?>
+        };
+    </script>
     <script src="script.js"></script>
 </body>
 </html>

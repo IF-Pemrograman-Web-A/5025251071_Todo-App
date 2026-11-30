@@ -1,0 +1,9 @@
+# Environment variables (credentials)
+.env
+.env.local
+.env.*.local
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+.vscode/

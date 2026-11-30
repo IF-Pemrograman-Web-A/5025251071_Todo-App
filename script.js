@@ -102,8 +102,8 @@ function scheduleTodoNotifications(todos) {
 }
 
 // RESTFUL API CRUD Operations
-const API_URL = './api.php';
-const API_KEY = "Piw's Todo App";
+const API_URL = window.APP_CONFIG?.API_URL || './api.php';
+const API_KEY = window.APP_CONFIG?.API_KEY || '';
 let currentTodos = [];
 
 const apiHeaders = {

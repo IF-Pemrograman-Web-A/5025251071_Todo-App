@@ -10,21 +10,31 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     exit();
 }
 
-require_once 'config.php';
+// Pastikan config.php ada sebelum di-load agar tidak memicu Fatal Error 500
+$configPath = __DIR__ . '/config.php';
+if (!file_exists($configPath)) {
+    http_response_code(500);
+    echo json_encode(["status" => "error", "message" => "File config.php tidak ditemukan di server"]);
+    exit();
+}
+require_once $configPath;
 
 // Cek koneksi database (500 Internal Server Error jika gagal)
-if (!$conn) {
+if (!isset($conn) || !$conn) {
     http_response_code(500);
     echo json_encode(["status" => "error", "message" => "Database connection failed"]);
     exit();
 }
 
-// Implementasi Autentikasi Sederhana via API Key
-$VALID_API_KEY = "Piw's Todo App";
-$headers = getallheaders();
-$client_key = $headers['X-API-KEY'] ?? $headers['x-api-key'] ?? '';
+// Implementasi Autentikasi Sederhana via API Key (aman untuk Apache & FastCGI)
+$VALID_API_KEY = $_ENV['API_KEY'] ?? '';
+$client_key = $_SERVER['HTTP_X_API_KEY'] ?? '';
+if ($client_key === '' && function_exists('getallheaders')) {
+    $headers = getallheaders();
+    $client_key = $headers['X-API-KEY'] ?? $headers['x-api-key'] ?? '';
+}
 
-if ($client_key !== $VALID_API_KEY) {
+if ($VALID_API_KEY !== '' && $client_key !== $VALID_API_KEY) {
     http_response_code(401);
     echo json_encode([
         "status" => "error",
@@ -115,7 +125,7 @@ switch ($method) {
         }
         break;
 
-    // PUT / PATCH: Update tugas atau ubah status
+    // PUT/PATCH: Update tugas atau ubah status
     case 'PUT':
     case 'PATCH':
         if ($id === null) {
@@ -124,7 +134,6 @@ switch ($method) {
             exit();
         }
 
-        // Cek apakah data dengan ID tersebut ada (404 jika tidak ada)
         $check = $conn->prepare("SELECT * FROM todos WHERE id = ?");
         $check->bind_param("i", $id);
         $check->execute();
@@ -142,7 +151,6 @@ switch ($method) {
             exit();
         }
 
-        // Gabung data lama dengan field baru yang dikirim (mendukung PATCH parsial & PUT penuh)
         $title       = isset($input['title']) ? trim($input['title']) : $existing['title'];
         $description = isset($input['description']) ? trim($input['description']) : $existing['description'];
         $status      = isset($input['status']) && in_array($input['status'], $allowed_statuses) ? $input['status'] : $existing['status'];
